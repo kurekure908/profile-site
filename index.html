@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROFILE COLLECTION</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #171319;
+  color: #f4eaf0;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 35px 15px;
+  background: #211821;
+  border-bottom: 1px solid #493342;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  letter-spacing: 5px;
+  color: #e6b5cb;
+}
+
+header p {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #aa899b;
+}
+
+main {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 15px;
+}
+
+.card {
+  background: #241d26;
+  border: 1px solid #493342;
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+h2 {
+  font-size: 17px;
+  color: #e6b5cb;
+  font-weight: normal;
+}
+
+p {
+  color: #bbaab5;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  background: #171319;
+  border: 1px solid #62465a;
+  border-radius: 8px;
+  color: white;
+  margin: 10px 0;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  background: #b97896;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ca91aa;
+}
+
+#profile {
+  margin-top: 20px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #927d8a;
+  font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PROFILE</div>
+  <p>PEOPLE COLLECTION</p>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2>PROFILE SEARCH</h2>
+    <p>
+      XのプロフィールURLを入力すると、
+      その人の公開投稿を表示できます。
+    </p>
+
+    <input
+      id="xurl"
+      type="url"
+      placeholder="https://x.com/username"
+    >
+
+    <button onclick="showProfile()">
+      プロフィールを表示
+    </button>
+
+    <div id="error"></div>
+  </section>
+
+  <section class="card">
+    <h2>PROFILE</h2>
+    <div id="profile">
+      <p>プロフィールはまだ選択されていません。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>VIDEO / POSTS</h2>
+    <div id="timeline"></div>
+  </section>
+
+</main>
+
+<footer>
+  PROFILE COLLECTION
+</footer>
+
+<script>
+function showProfile() {
+  const input = document.getElementById("xurl");
+  const error = document.getElementById("error");
+  const profile = document.getElementById("profile");
+  const timeline = document.getElementById("timeline");
+
+  error.textContent = "";
+
+  let url;
+
+  try {
+    url = new URL(input.value.trim());
+  } catch {
+    error.textContent = "URLを正しく入力してください。";
+    return;
+  }
+
+  if (
+    !["x.com", "www.x.com",
+       "twitter.com", "www.twitter.com"]
+       .includes(url.hostname)
+  ) {
+    error.textContent = "XのプロフィールURLを入力してください。";
+    return;
+  }
+
+  const parts = url.pathname.split("/").filter(Boolean);
+
+  if (parts.length !== 1) {
+    error.textContent = "プロフィールURLを入力してください。";
+    return;
+  }
+
+  const username = parts[0];
+
+  if (["home", "explore", "search", "i"].includes(username.toLowerCase())) {
+    error.textContent = "有効なプロフィールURLではありません。";
+    return;
+  }
+
+  const xurl = "https://x.com/" + encodeURIComponent(username);
+
+  profile.innerHTML = "";
+
+  const name = document.createElement("h2");
+  name.textContent = "@" + username;
+
+  const link = document.createElement("a");
+  link.href = xurl;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Xプロフィールを開く";
+
+  link.style.color = "#e6b5cb";
+
+  profile.append(name, link);
+
+  timeline.innerHTML = "";
+
+  const embed = document.createElement("a");
+  embed.className = "twitter-timeline";
+  embed.href = xurl;
+  embed.textContent = "@" + username + " の投稿";
+  embed.setAttribute("data-tweet-limit", "5");
+  embed.setAttribute("data-chrome", "noheader");
+
+  timeline.appendChild(embed);
+
+  if (!document.getElementById("twitter-script")) {
+    const script = document.createElement("script");
+    script.id = "twitter-script";
+    script.src = "https://platform.twitter.com/widgets.js";
+    script.async = true;
+    document.body.appendChild(script);
+  } else if (window.twttr) {
+    window.twttr.widgets.load(timeline);
+  }
+}
+</script>
+
+</body>
+</html>
